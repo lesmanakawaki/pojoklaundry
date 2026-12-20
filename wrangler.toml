@@ -5,9 +5,9 @@ pages_build_output_dir = "dist"
 # D1 binding dikelola melalui Cloudflare Pages Dashboard:
  Variable name: DB
  Database: pojoklaundry-db
- Pages project -> Settings -> Bindings -> D1 database.
- Jangan menambahkan database_id placeholder. Jika ingin mendefinisikan D1
- melalui Wrangler, isi database_id dengan UUID asli dari akun Cloudflare.
+ # Pages project -> Settings -> Bindings -> D1 database.
+ # Jangan menambahkan database_id placeholder. Jika ingin mendefinisikan D1
+ # melalui Wrangler, isi database_id dengan UUID asli dari akun Cloudflare.
 
 # R2 bucket untuk logo usaha dan bukti pengeluaran (bucket harus private).
 [[r2_buckets]]
