@@ -3,8 +3,9 @@ compatibility_date = "2025-12-01"
 pages_build_output_dir = "dist"
 
 # D1 binding dikelola melalui Cloudflare Pages Dashboard:
- Variable_name = "DB"
- Database = "pojoklaundry-db"
+ [[d1_databases]]
+ binding = "DB"
+ database_name = "pojoklaundry-db"
  database_id = "503a6e4f-771d-4ecb-88be-ff2a70bda952"
  # Pages project -> Settings -> Bindings -> D1 database.
  # Jangan menambahkan database_id placeholder. Jika ingin mendefinisikan D1
