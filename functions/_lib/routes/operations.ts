@@ -709,7 +709,7 @@ export async function handlePaymentsRoutes(
 ): Promise<Response | null> {
   if (method === 'GET' && segments.length === 0) {
     const search = cleanString(url.searchParams.get('search'), 100);
-    const paymentMethod = cleanString(url.searchParams.get('payment_method'), 30);
+    const paymentMethod = cleanString(url.searchParams.get('payment_method') || url.searchParams.get('method'), 30);
     const dateFrom = cleanString(url.searchParams.get('date_from'), 20);
     const dateTo = cleanString(url.searchParams.get('date_to'), 20);
     const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
@@ -718,7 +718,6 @@ export async function handlePaymentsRoutes(
 
     const whereClauses: string[] = ['1=1'];
     const params: Array<string | number> = [];
-
     if (search) {
       whereClauses.push('(t.invoice_code LIKE ? OR t.customer_name_snapshot LIKE ?)');
       params.push(`%${search}%`, `%${search}%`);
@@ -737,19 +736,23 @@ export async function handlePaymentsRoutes(
     }
 
     const whereSql = whereClauses.join(' AND ');
-    const summaryRow = await db
-      .prepare(
+    const receivableWhere: string[] = ["t.remaining_amount > 0", "t.order_status != 'Dibatalkan'"];
+    const receivableParams: Array<string | number> = [];
+    if (search) {
+      receivableWhere.push('(t.invoice_code LIKE ? OR t.customer_name_snapshot LIKE ?)');
+      receivableParams.push(`%${search}%`, `%${search}%`);
+    }
+    const receivableWhereSql = receivableWhere.join(' AND ');
+
+    const [paymentSummary, paymentRows, receivableSummary, receivableRows] = await Promise.all([
+      db.prepare(
         `SELECT COUNT(*) AS total_count,
-                COALESCE(SUM(CASE WHEN t.order_status != 'Dibatalkan' THEN p.amount ELSE 0 END), 0) AS total_received
+                COALESCE(SUM(CASE WHEN t.order_status != 'Dibatalkan' THEN p.amount ELSE 0 END), 0) AS total_collected
          FROM payments p
          JOIN transactions t ON t.id = p.transaction_id
          WHERE ${whereSql}`
-      )
-      .bind(...params)
-      .first<{ total_count: number; total_received: number }>();
-
-    const rows = await db
-      .prepare(
+      ).bind(...params).first<{ total_count: number; total_collected: number }>(),
+      db.prepare(
         `SELECT p.*, t.invoice_code, t.customer_name_snapshot, t.customer_whatsapp_snapshot,
                 t.total_amount, t.paid_amount, t.remaining_amount, t.payment_status, t.order_status,
                 u.full_name AS created_by_name
@@ -759,16 +762,29 @@ export async function handlePaymentsRoutes(
          WHERE ${whereSql}
          ORDER BY p.id DESC
          LIMIT ? OFFSET ?`
-      )
-      .bind(...params, limit, offset)
-      .all();
+      ).bind(...params, limit, offset).all(),
+      db.prepare(
+        `SELECT COUNT(*) AS unpaid_orders_count,
+                COALESCE(SUM(t.remaining_amount), 0) AS total_receivables
+         FROM transactions t
+         WHERE ${receivableWhereSql}`
+      ).bind(...receivableParams).first<{ unpaid_orders_count: number; total_receivables: number }>(),
+      db.prepare(
+        `SELECT t.*
+         FROM transactions t
+         WHERE ${receivableWhereSql}
+         ORDER BY t.estimated_completion_date ASC, t.id DESC`
+      ).bind(...receivableParams).all(),
+    ]);
 
-    const totalCount = Number(summaryRow?.total_count ?? 0);
+    const totalCount = Number(paymentSummary?.total_count ?? 0);
     return jsonResponse({
-      payments: rows.results,
+      payments: paymentRows.results,
+      receivables: receivableRows.results,
       summary: {
-        total_count: totalCount,
-        total_received: Number(summaryRow?.total_received ?? 0),
+        total_receivables: Number(receivableSummary?.total_receivables ?? 0),
+        unpaid_orders_count: Number(receivableSummary?.unpaid_orders_count ?? 0),
+        total_collected: Number(paymentSummary?.total_collected ?? 0),
       },
       pagination: {
         page,
