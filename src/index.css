@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Print stylesheet for Thermal 58mm, Thermal 80mm, and A5 invoices + Financial Reports */
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* Hide everything in the main app except the active printable container */
+  .no-print,
+  aside,
+  header,
+  nav,
+  .toast-container {
+    display: none !important;
+  }
+
+  /* When printing an invoice modal */
+  body.printing-invoice .app-shell {
+    display: none !important;
+  }
+
+  body.printing-invoice .invoice-print-portal {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  body.printing-invoice .invoice-print-chrome {
+    display: none !important;
+  }
+
+  body.printing-invoice .invoice-print-shell,
+  body.printing-invoice .invoice-print-scroll {
+    max-height: none !important;
+    max-width: none !important;
+    overflow: visible !important;
+    border: none !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  body.printing-invoice .invoice-paper {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  body.printing-invoice .invoice-paper[data-paper="58mm"] {
+    width: 54mm !important;
+    font-size: 9.5px !important;
+    line-height: 1.3 !important;
+  }
+
+  body.printing-invoice .invoice-paper[data-paper="80mm"] {
+    width: 74mm !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  body.printing-invoice .invoice-paper[data-paper="A5"] {
+    width: 100% !important;
+    max-width: 148mm !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+
+  /* When printing financial report */
+  body.printing-report .print-report-area {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Pojok Laundry Mbak Yun",
+  "description": "Sistem kasir dan manajemen operasional laundry rumahan Pojok Laundry Mbak Yun — pencatatan transaksi, manajemen pesanan, pembayaran DP/pelunasan, pengeluaran, laporan keuangan, dan cetak invoice thermal/A5.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
